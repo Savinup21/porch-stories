@@ -32,7 +32,9 @@ export default function TextSizeToggle() {
     <button
       onClick={() => apply(!big)}
       aria-pressed={big}
-      className="rounded-full border border-line px-3 py-2 font-semibold hover:bg-paper"
+      className={`pressable grid h-9 min-w-9 place-items-center rounded-full px-2 font-semibold ${
+        big ? "bg-ink text-cream" : "bg-ink/5"
+      }`}
       title="Make text bigger"
     >
       {big ? "A−" : "A+"} <span className="sr-only">Large text</span>

@@ -19,7 +19,7 @@ Porch Stories is a mobile web app that two people use together on one phone:
 - Large-text mode for older eyes, plus offline starter cards if the AI is down.
 
 ## How we built it
-Next.js 16 + React + TypeScript + Tailwind CSS. Three API routes use the Vercel AI SDK with OpenAI `gpt-5-mini` and **structured output (Zod schemas)**, so the AI returns clean cards and stories that the interface can color-code and lay out. Speech-to-text uses the browser's Web Speech API. Keepsakes export with html-to-image. Stories are saved in localStorage (no accounts, no database, private by design). Deployed on Vercel.
+Next.js 16 + React + TypeScript + Tailwind CSS. Three API routes use the Vercel AI SDK with OpenAI `gpt-5-mini` and **structured output (Zod schemas)**, so the AI returns clean cards and stories that the interface can color-code and lay out. Speech-to-text uses the browser's Web Speech API. Keepsakes export with html-to-image. The interface follows Apple's design ideas from WWDC's "Designing Fluid Interfaces": question cards you swipe with your finger, using springs and momentum (Motion library); a frosted-glass header; iOS-style grouped forms; automatic dark mode; and respect for reduced-motion and contrast settings, because many grandparents use those settings. Stories are saved in localStorage (no accounts, no database, private by design). Deployed on Vercel.
 
 ## Challenges we ran into
 - Getting the AI to ask *specific* questions instead of generic "what was your favorite...". I solved it with prompt rules (use their town, job and hobby; ask for a smell, a sound, a moment) and a schema.
@@ -39,11 +39,11 @@ How frontends call backend API routes and why API keys must stay on the server; 
 - A volunteer kit for senior centers and school service clubs (printed decks + QR code)
 
 ## Built with
-nextjs, react, typescript, tailwindcss, vercel-ai-sdk, openai, zod, web-speech-api, html-to-image, vercel
+nextjs, react, typescript, tailwindcss, vercel-ai-sdk, openai, zod, motion, web-speech-api, html-to-image, vercel
 
 ## AI-use disclosure
 - **In the product:** OpenAI `gpt-5-mini` (via the Vercel AI SDK) generates the question cards and translations, the follow-up questions, and the keepsake story. A shared safety prompt keeps it respectful, gentle with grief, free of medical/financial advice, and limited to facts people actually said.
-- **During development:** I used Claude Code (Anthropic) as an AI coding assistant to brainstorm and compare ideas, scaffold the app, write much of the code, debug build/lint errors, test the flow in a browser, and draft the README. I picked the idea and features, tested it with real people, and can explain how each part works.
+- **During development:** I used Claude Code (Anthropic) as an AI coding assistant to brainstorm and compare ideas, scaffold the app, write much of the code, debug build/lint errors, test the flow in a browser, and draft the README. For the Apple-style UI, Claude used the open-source "apple-design" agent skill (Emil Kowalski). I picked the idea and features, tested it with real people, and can explain how each part works.
 
 ## Links
 - Live demo: https://porch-stories.vercel.app

@@ -3,6 +3,7 @@
 import { useRef, useState } from "react";
 import Link from "next/link";
 import { toPng } from "html-to-image";
+import { AnimatePresence, motion, useReducedMotion, type PanInfo } from "motion/react";
 import MicButton from "@/components/MicButton";
 import StoryCard from "@/components/StoryCard";
 import ThemeChip from "@/components/ThemeChip";
@@ -27,10 +28,19 @@ const LANGUAGES: Record<string, string> = {
   Sinhala: "si-LK",
 };
 
+const RELATIONSHIPS = [
+  ["grandmother", "Grandma"],
+  ["grandfather", "Grandpa"],
+  ["neighbor", "Neighbor"],
+  ["senior-center buddy", "Senior-center buddy"],
+  ["great-aunt or great-uncle", "Great-aunt / uncle"],
+  ["family friend", "Family friend"],
+] as const;
+
 const EMPTY: Profile = {
   teenName: "",
   elderName: "",
-  relationship: "grandparent",
+  relationship: "grandmother",
   grewUp: "",
   era: "",
   work: "",
@@ -52,11 +62,28 @@ const DEMO: Profile = {
 type Stage = "setup" | "loading" | "deck" | "writing" | "story";
 type Answer = { text: string; followup?: Followup; asking?: boolean };
 
+// Apple's springs: critically damped by default, a touch of bounce only after a flick.
+const SPRING = { type: "spring", bounce: 0, duration: 0.4 } as const;
+
+// Where a flick would land if it kept going (Apple's momentum projection, scroll-like deceleration).
+function project(velocity: number, rate = 0.998) {
+  return ((velocity / 1000) * rate) / (1 - rate);
+}
+
+// A tiny tap on phones that support it, only for moments that matter.
+function haptic(ms = 8) {
+  try {
+    navigator.vibrate?.(ms);
+  } catch {}
+}
+
 export default function Visit({ demo }: { demo: boolean }) {
+  const reduce = useReducedMotion();
   const [stage, setStage] = useState<Stage>("setup");
   const [profile, setProfile] = useState<Profile>(demo ? DEMO : EMPTY);
   const [cards, setCards] = useState<Card[]>([]);
   const [i, setI] = useState(0);
+  const [dir, setDir] = useState(1); // 1 = moving forward (card leaves left), -1 = back
   const [answers, setAnswers] = useState<Record<number, Answer>>({});
   const [story, setStory] = useState<SavedStory | null>(null);
   const [error, setError] = useState("");
@@ -65,6 +92,13 @@ export default function Visit({ demo }: { demo: boolean }) {
 
   const set = (k: keyof Profile) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) =>
     setProfile((p) => ({ ...p, [k]: e.target.value }));
+
+  function goTo(n: number) {
+    if (n < 0 || n >= cards.length || n === i) return;
+    setDir(n > i ? 1 : -1);
+    setI(n);
+    haptic();
+  }
 
   // ---- Step 1: make the deck ----
   async function makeDeck(e?: React.FormEvent) {
@@ -85,6 +119,7 @@ export default function Visit({ demo }: { demo: boolean }) {
       setUsedBackup(true);
     }
     setI(0);
+    setDir(1);
     setAnswers({});
     setStage("deck");
   }
@@ -131,7 +166,16 @@ export default function Visit({ demo }: { demo: boolean }) {
     }
     setAnswers(shifted);
     setCards((c) => [...c.slice(0, i + 1), next, ...c.slice(i + 1)]);
+    setDir(1);
     setI(i + 1);
+    haptic();
+  }
+
+  // Swipe: decide using where the flick is *going*, not just where it was let go.
+  function onSwipeEnd(_: unknown, info: PanInfo) {
+    const landing = info.offset.x + project(info.velocity.x);
+    if (landing < -110) goTo(i + 1);
+    else if (landing > 110) goTo(i - 1);
   }
 
   // ---- Step 3: write the keepsake ----
@@ -161,6 +205,7 @@ export default function Visit({ demo }: { demo: boolean }) {
       saveToShelf(saved);
       setStory(saved);
       setStage("story");
+      haptic(18);
     } catch (err) {
       setError((err as Error).message);
       setStage("deck");
@@ -170,7 +215,7 @@ export default function Visit({ demo }: { demo: boolean }) {
   async function download() {
     if (!cardRef.current) return;
     try {
-      const url = await toPng(cardRef.current, { pixelRatio: 2, backgroundColor: "#fbf5ec" });
+      const url = await toPng(cardRef.current, { pixelRatio: 2, backgroundColor: "#f4efe7" });
       const a = document.createElement("a");
       a.href = url;
       a.download = `porch-story-${profile.elderName.replace(/\s+/g, "-").toLowerCase()}.png`;
@@ -180,83 +225,112 @@ export default function Visit({ demo }: { demo: boolean }) {
     }
   }
 
+  // Screens cross-fade and rise slightly; with reduced motion, only fade.
+  const screen = {
+    initial: reduce ? { opacity: 0 } : { opacity: 0, y: 12 },
+    animate: { opacity: 1, y: 0 },
+    exit: { opacity: 0 },
+    transition: SPRING,
+  };
+
   // ================= SCREENS =================
 
+  let content: React.ReactNode;
+
   if (stage === "setup")
-    return (
-      <form onSubmit={makeDeck} className="rise mx-auto max-w-xl space-y-6 pt-4">
+    content = (
+      <form onSubmit={makeDeck} className="mx-auto max-w-xl space-y-7 pt-6">
         <div>
-          <h1 className="font-serif text-3xl font-semibold">Who are you visiting?</h1>
-          <p className="mt-1 text-muted">
+          <h1 className="display text-[2.3rem]">Who are you visiting?</h1>
+          <p className="mt-2 text-muted">
             A few details help the AI ask questions only <em>they</em> could answer.
           </p>
         </div>
 
-        <div className="grid gap-4 sm:grid-cols-2">
-          <label className="space-y-1">
-            <span className="text-sm font-semibold">Your name</span>
-            <input className="field" value={profile.teenName} onChange={set("teenName")} placeholder="Maya" required />
+        <div className="group">
+          <label className="row">
+            <span className="row-label">Your name</span>
+            <input className="row-input" value={profile.teenName} onChange={set("teenName")} placeholder="Maya" required />
           </label>
-          <label className="space-y-1">
-            <span className="text-sm font-semibold">Their name</span>
-            <input className="field" value={profile.elderName} onChange={set("elderName")} placeholder="Grandpa Joe" required />
+          <label className="row">
+            <span className="row-label">Their name</span>
+            <input className="row-input" value={profile.elderName} onChange={set("elderName")} placeholder="Grandpa Joe" required />
           </label>
         </div>
 
-        <label className="block space-y-1">
-          <span className="text-sm font-semibold">They are your…</span>
-          <select className="field" value={profile.relationship} onChange={set("relationship")}>
-            <option value="grandparent">Grandparent</option>
-            <option value="grandmother">Grandmother</option>
-            <option value="grandfather">Grandfather</option>
-            <option value="great-aunt or great-uncle">Great-aunt / great-uncle</option>
-            <option value="neighbor">Neighbor</option>
-            <option value="senior-center buddy">Senior-center buddy (volunteering)</option>
-            <option value="family friend">Family friend</option>
-          </select>
-        </label>
+        <fieldset className="space-y-2.5">
+          <legend className="eyebrow mb-2.5 px-1 text-muted">They are your</legend>
+          <div className="flex flex-wrap gap-2">
+            {RELATIONSHIPS.map(([value, label]) => {
+              const on = profile.relationship === value;
+              return (
+                <button
+                  type="button"
+                  key={value}
+                  onClick={() => setProfile((p) => ({ ...p, relationship: value }))}
+                  aria-pressed={on}
+                  className={`pressable rounded-full px-4 py-2 text-[0.95rem] font-medium ${
+                    on ? "bg-ink text-cream" : "bg-paper text-ink"
+                  }`}
+                >
+                  {label}
+                </button>
+              );
+            })}
+          </div>
+        </fieldset>
 
-        <div className="space-y-4 rounded-3xl border border-line bg-paper/60 p-5">
-          <p className="text-sm font-semibold text-muted">Optional, but makes the cards way better</p>
-          <label className="block space-y-1">
-            <span className="text-sm font-semibold">Where did they grow up?</span>
-            <input className="field" value={profile.grewUp} onChange={set("grewUp")} placeholder="A farm outside Lagos" />
-          </label>
-          <div className="grid gap-4 sm:grid-cols-2">
-            <label className="space-y-1">
-              <span className="text-sm font-semibold">Around when?</span>
-              <input className="field" value={profile.era} onChange={set("era")} placeholder="The 1960s" />
+        <div className="space-y-2.5">
+          <p className="eyebrow px-1 text-muted">About them · optional, makes the cards way better</p>
+          <div className="group">
+            <label className="row">
+              <span className="row-label">Where they grew up</span>
+              <input className="row-input" value={profile.grewUp} onChange={set("grewUp")} placeholder="A farm outside Lagos" />
             </label>
-            <label className="space-y-1">
-              <span className="text-sm font-semibold">Their language</span>
-              <select className="field" value={profile.language} onChange={set("language")}>
+            <label className="row">
+              <span className="row-label">Around when</span>
+              <input className="row-input" value={profile.era} onChange={set("era")} placeholder="The 1960s" />
+            </label>
+            <label className="row">
+              <span className="row-label">Work they did</span>
+              <input className="row-input" value={profile.work} onChange={set("work")} placeholder="Bus driver, then a tailor" />
+            </label>
+            <label className="row">
+              <span className="row-label">What they love</span>
+              <input className="row-input" value={profile.loves} onChange={set("loves")} placeholder="Jazz, cricket, their tomato plants" />
+            </label>
+            <label className="row flex items-center justify-between gap-3">
+              <span className="row-label">Their language</span>
+              <select className="row-input w-auto text-right text-clay" value={profile.language} onChange={set("language")}>
                 {Object.keys(LANGUAGES).map((l) => (
                   <option key={l}>{l}</option>
                 ))}
               </select>
             </label>
           </div>
-          <label className="block space-y-1">
-            <span className="text-sm font-semibold">What work did they do?</span>
-            <input className="field" value={profile.work} onChange={set("work")} placeholder="Bus driver, then a tailor" />
-          </label>
-          <label className="block space-y-1">
-            <span className="text-sm font-semibold">What do they love?</span>
-            <input className="field" value={profile.loves} onChange={set("loves")} placeholder="Jazz, cricket, their tomato plants" />
-          </label>
         </div>
 
-        {error && <p className="text-sm text-clay-dark">{error}</p>}
-        <button className="btn btn-primary w-full text-lg">Make our question cards →</button>
+        {error && <p className="text-sm text-clay">{error}</p>}
+        <button className="btn btn-primary w-full text-[1.05rem]">Make our question cards</button>
       </form>
     );
-
-  if (stage === "loading" || stage === "writing")
-    return (
+  else if (stage === "loading" || stage === "writing")
+    content = (
       <div className="grid min-h-[60vh] place-items-center text-center">
-        <div className="space-y-4">
-          <div className="mx-auto h-14 w-14 animate-spin rounded-full border-4 border-line border-t-clay" />
-          <p className="font-serif text-2xl">
+        <div className="space-y-5">
+          {/* A small stack of cards "shuffling" while the AI thinks */}
+          <div className="relative mx-auto h-24 w-20">
+            {[0, 1, 2].map((n) => (
+              <motion.div
+                key={n}
+                className="card-shadow absolute inset-0 rounded-2xl bg-paper"
+                style={{ zIndex: 3 - n }}
+                animate={reduce ? { opacity: [0.6, 1, 0.6] } : { rotate: [n * 6 - 6, n * -6 + 6, n * 6 - 6], y: [0, -4, 0] }}
+                transition={{ duration: 2.4, repeat: Infinity, ease: "easeInOut", delay: n * 0.15 }}
+              />
+            ))}
+          </div>
+          <p className="title text-[1.6rem]">
             {stage === "loading"
               ? `Thinking about ${profile.elderName}'s life…`
               : `Writing your story with ${profile.elderName}…`}
@@ -267,22 +341,28 @@ export default function Visit({ demo }: { demo: boolean }) {
         </div>
       </div>
     );
-
-  if (stage === "story" && story)
-    return (
-      <div className="rise mx-auto max-w-xl space-y-6 pt-4">
+  else if (stage === "story" && story)
+    content = (
+      <div className="mx-auto max-w-xl space-y-6 pt-6">
         <div className="no-print text-center">
-          <p className="text-sm font-semibold tracking-widest text-sage uppercase">Saved to your Story Shelf</p>
-          <h1 className="font-serif text-3xl font-semibold">Your keepsake</h1>
+          <p className="eyebrow text-sage">Saved to your Story Shelf</p>
+          <h1 className="display mt-1 text-[2.2rem]">Your keepsake</h1>
         </div>
-        <StoryCard ref={cardRef} {...story} />
-        {error && <p className="text-sm text-clay-dark">{error}</p>}
+        {/* "Materialize": the card arrives like paper coming into focus */}
+        <motion.div
+          initial={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.94, filter: "blur(14px)" }}
+          animate={{ opacity: 1, scale: 1, filter: "blur(0px)" }}
+          transition={{ type: "spring", bounce: 0, duration: 0.7 }}
+        >
+          <StoryCard ref={cardRef} {...story} />
+        </motion.div>
+        {error && <p className="text-sm text-clay">{error}</p>}
         <div className="no-print grid gap-3 sm:grid-cols-3">
           <button onClick={download} className="btn btn-primary">
-            ⬇ Save image
+            Save image
           </button>
           <button onClick={() => window.print()} className="btn btn-ghost">
-            🖨 Print
+            Print
           </button>
           <Link href="/shelf" className="btn btn-ghost">
             Story Shelf
@@ -290,124 +370,195 @@ export default function Visit({ demo }: { demo: boolean }) {
         </div>
         <p className="no-print text-center text-sm text-muted">
           Send it to {story.elderName}, or print it and leave it on the fridge.{" "}
-          <button className="underline" onClick={() => { setStage("setup"); setStory(null); }}>
+          <button
+            className="font-medium text-clay"
+            onClick={() => {
+              setStage("setup");
+              setStory(null);
+            }}
+          >
             Start another visit
           </button>
         </p>
       </div>
     );
+  else {
+    // ---- Deck screen ----
+    const prevAsker = i > 0 ? cards[i - 1]?.asker : "teen";
+    const passPhone = card && card.asker !== prevAsker;
+    const offset = reduce ? 0 : 340;
 
-  // ---- Deck screen ----
-  const prevAsker = i > 0 ? cards[i - 1]?.asker : "teen";
-  const passPhone = card && card.asker !== prevAsker;
-
-  return (
-    <div className="mx-auto max-w-xl space-y-5 pt-2">
-      {/* progress */}
-      <div className="flex items-center justify-between">
-        <p className="text-sm text-muted">
-          Card {i + 1} of {cards.length} · {answeredCount} answered
-        </p>
-        <div className="flex gap-1">
-          {cards.map((_, idx) => (
-            <button
-              key={idx}
-              onClick={() => setI(idx)}
-              aria-label={`Go to card ${idx + 1}`}
-              className={`h-2.5 rounded-full transition-all ${
-                idx === i ? "w-6 bg-clay" : answers[idx]?.text?.trim() ? "w-2.5 bg-sage" : "w-2.5 bg-line"
-              }`}
-            />
-          ))}
-        </div>
-      </div>
-
-      {usedBackup && (
-        <p className="rounded-2xl bg-honey/15 p-3 text-sm">
-          The AI couldn&rsquo;t be reached ({error}), so here are starter cards. Follow-ups and the story need
-          the AI.
-        </p>
-      )}
-
-      {passPhone && (
-        <div className="rise rounded-2xl bg-ink px-4 py-3 text-center text-white">
-          🤲 Pass the phone to <strong>{askerName}</strong>
-        </div>
-      )}
-
-      {/* the card */}
-      <div key={i} className="rise card-shadow space-y-4 rounded-3xl bg-paper p-6">
+    content = (
+      <div className="mx-auto max-w-xl space-y-5 pt-4">
+        {/* progress */}
         <div className="flex items-center justify-between">
-          <ThemeChip theme={card.theme} />
-          <span className="text-xs text-muted">
-            {askerName} asks {answererName}
-          </span>
-        </div>
-        <p className="font-serif text-2xl leading-snug md:text-3xl">{card.question}</p>
-        {card.translated && <p className="font-serif text-lg text-muted italic">{card.translated}</p>}
-        <p className="text-sm text-sage">💡 {card.tip}</p>
-      </div>
-
-      {/* answer */}
-      <div className="space-y-3 rounded-3xl border border-line bg-paper/60 p-5">
-        <p className="text-sm font-semibold">{answererName}&rsquo;s answer</p>
-        <MicButton
-          key={`${i}-${micLang}`}
-          lang={micLang}
-          onText={(t) => setAnswers((a) => ({ ...a, [i]: { ...a[i], text: ((a[i]?.text ?? "") + " " + t).trim() } }))}
-        />
-        <textarea
-          className="field min-h-28"
-          value={answer}
-          onChange={(e) => setAnswer(e.target.value)}
-          placeholder="…or type what they said"
-        />
-        <button
-          onClick={getFollowups}
-          disabled={!answer.trim() || answers[i]?.asking}
-          className="btn btn-ghost w-full"
-        >
-          {answers[i]?.asking ? "Listening closely…" : "✨ What could I ask next?"}
-        </button>
-
-        {answers[i]?.followup && (
-          <div className="rise space-y-2">
-            <p className="text-sm text-muted italic">{answers[i].followup!.reflection}</p>
-            {answers[i].followup!.followups.map((f) => (
+          <p className="text-sm text-muted tabular-nums">
+            Card {i + 1} of {cards.length} · {answeredCount} answered
+          </p>
+          <div className="flex gap-1.5">
+            {cards.map((_, idx) => (
               <button
-                key={f}
-                onClick={() => askNext(f)}
-                className="block w-full rounded-2xl bg-sage/10 px-4 py-3 text-left hover:bg-sage/20"
+                key={idx}
+                onClick={() => goTo(idx)}
+                aria-label={`Go to card ${idx + 1}`}
+                className="grid h-6 place-items-center"
               >
-                <span className="text-sage">→</span> {f}
+                <motion.span
+                  layout
+                  transition={SPRING}
+                  className={`block h-2 rounded-full ${
+                    idx === i ? "w-5 bg-clay" : answers[idx]?.text?.trim() ? "w-2 bg-sage" : "w-2 bg-ink/15"
+                  }`}
+                />
               </button>
             ))}
           </div>
+        </div>
+
+        {usedBackup && (
+          <p className="rounded-2xl bg-honey/12 p-3 text-sm">
+            The AI couldn&rsquo;t be reached ({error}), so here are starter cards. Follow-ups and the story
+            need the AI.
+          </p>
+        )}
+
+        <AnimatePresence initial={false}>
+          {passPhone && (
+            <motion.div
+              key={`pass-${i}`}
+              initial={{ opacity: 0, height: 0 }}
+              animate={{ opacity: 1, height: "auto" }}
+              exit={{ opacity: 0, height: 0 }}
+              transition={SPRING}
+              className="overflow-hidden"
+            >
+              <div className="rounded-2xl bg-ink px-4 py-3 text-center text-cream">
+                Pass the phone to <strong>{askerName}</strong>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+
+        {/* The card: drag it sideways. It follows your finger, resists at the edges, and a flick throws it. */}
+        <div className="relative">
+          <AnimatePresence mode="popLayout" initial={false} custom={dir}>
+            <motion.div
+              key={i}
+              custom={dir}
+              variants={{
+                enter: (d: number) => ({ x: d * offset, opacity: 0, scale: reduce ? 1 : 0.96 }),
+                center: { x: 0, opacity: 1, scale: 1 },
+                exit: (d: number) => ({ x: -d * offset, opacity: 0, scale: reduce ? 1 : 0.96 }),
+              }}
+              initial="enter"
+              animate="center"
+              exit="exit"
+              transition={SPRING}
+              drag={reduce ? false : "x"}
+              dragConstraints={{ left: 0, right: 0 }}
+              dragElastic={{ left: i < cards.length - 1 ? 0.9 : 0.15, right: i > 0 ? 0.9 : 0.15 }}
+              dragTransition={{ bounceStiffness: 380, bounceDamping: 30 }}
+              onDragEnd={onSwipeEnd}
+              whileDrag={{ scale: 1.015 }}
+              style={{ touchAction: "pan-y" }}
+              className="card-shadow cursor-grab space-y-4 rounded-[1.75rem] bg-paper p-6 select-none active:cursor-grabbing"
+            >
+              <div className="flex items-center justify-between gap-2">
+                <ThemeChip theme={card.theme} />
+                <span className="text-xs text-muted">
+                  {askerName} asks {answererName}
+                </span>
+              </div>
+              <p className="title text-[1.6rem] md:text-[1.9rem]">{card.question}</p>
+              {card.translated && <p className="title text-[1.1rem] font-normal text-muted italic">{card.translated}</p>}
+              <p className="text-sm text-sage">{card.tip}</p>
+            </motion.div>
+          </AnimatePresence>
+          {!reduce && i === 0 && answeredCount === 0 && (
+            <p className="mt-2 text-center text-xs text-muted">Swipe the card to move between questions</p>
+          )}
+        </div>
+
+        {/* answer */}
+        <div className="group space-y-3 p-5">
+          <p className="row-label">{answererName}&rsquo;s answer</p>
+          <MicButton
+            key={`${i}-${micLang}`}
+            lang={micLang}
+            onText={(t) => setAnswers((a) => ({ ...a, [i]: { ...a[i], text: ((a[i]?.text ?? "") + " " + t).trim() } }))}
+          />
+          <textarea
+            className="field min-h-28 bg-cream"
+            value={answer}
+            onChange={(e) => setAnswer(e.target.value)}
+            placeholder="…or type what they said"
+          />
+          <button
+            onClick={getFollowups}
+            disabled={!answer.trim() || answers[i]?.asking}
+            className="btn btn-ghost w-full"
+          >
+            {answers[i]?.asking ? "Listening closely…" : "What could I ask next?"}
+          </button>
+
+          <AnimatePresence>
+            {answers[i]?.followup && (
+              <motion.div
+                initial={{ opacity: 0, height: 0 }}
+                animate={{ opacity: 1, height: "auto" }}
+                exit={{ opacity: 0, height: 0 }}
+                transition={SPRING}
+                className="space-y-2 overflow-hidden"
+              >
+                <p className="pt-1 text-sm text-muted italic">{answers[i].followup!.reflection}</p>
+                {answers[i].followup!.followups.map((f) => (
+                  <button
+                    key={f}
+                    onClick={() => askNext(f)}
+                    className="pressable flex w-full items-start gap-2 rounded-2xl bg-sage/10 px-4 py-3 text-left"
+                  >
+                    <span className="text-sage">↳</span>
+                    <span>{f}</span>
+                  </button>
+                ))}
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </div>
+
+        {error && !usedBackup && <p className="text-sm text-clay">{error}</p>}
+
+        {/* nav */}
+        <div className="flex gap-3">
+          <button onClick={() => goTo(i - 1)} disabled={i === 0} className="btn btn-ghost w-14 px-0" aria-label="Previous card">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+              <path d="M15 18l-6-6 6-6" />
+            </svg>
+          </button>
+          {i < cards.length - 1 ? (
+            <button onClick={() => goTo(i + 1)} className="btn btn-primary flex-1">
+              {answer.trim() ? "Next card" : "Skip"}
+            </button>
+          ) : (
+            <button onClick={finish} disabled={!answeredCount} className="btn btn-primary flex-1">
+              Make our story
+            </button>
+          )}
+        </div>
+        {i < cards.length - 1 && answeredCount > 0 && (
+          <button onClick={finish} className="w-full text-center text-sm font-medium text-clay">
+            Done talking? Make our story now
+          </button>
         )}
       </div>
+    );
+  }
 
-      {error && !usedBackup && <p className="text-sm text-clay-dark">{error}</p>}
-
-      {/* nav */}
-      <div className="flex gap-3">
-        <button onClick={() => setI(Math.max(0, i - 1))} disabled={i === 0} className="btn btn-ghost">
-          ←
-        </button>
-        {i < cards.length - 1 ? (
-          <button onClick={() => setI(i + 1)} className="btn btn-primary flex-1">
-            {answer.trim() ? "Next card →" : "Skip →"}
-          </button>
-        ) : (
-          <button onClick={finish} disabled={!answeredCount} className="btn btn-primary flex-1">
-            Make our story ✦
-          </button>
-        )}
-      </div>
-      {i < cards.length - 1 && answeredCount > 0 && (
-        <button onClick={finish} className="w-full text-center text-sm text-muted underline">
-          Done talking? Make our story now
-        </button>
-      )}
-    </div>
+  return (
+    <AnimatePresence mode="wait" initial={false}>
+      <motion.div key={stage} {...screen}>
+        {content}
+      </motion.div>
+    </AnimatePresence>
   );
 }

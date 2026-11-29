@@ -22,9 +22,9 @@ export default function Shelf() {
 
   if (!stories.length)
     return (
-      <div className="rise grid min-h-[50vh] place-items-center text-center">
+      <div className="grid min-h-[50vh] place-items-center text-center">
         <div className="space-y-4">
-          <h1 className="font-serif text-3xl font-semibold">Your Story Shelf is empty</h1>
+          <h1 className="display text-[2.2rem]">Your Story Shelf is empty</h1>
           <p className="text-muted">Every visit you finish becomes a story here.</p>
           <Link href="/visit" className="btn btn-primary">
             Start a visit →
@@ -34,8 +34,8 @@ export default function Shelf() {
     );
 
   return (
-    <div className="rise space-y-6 pt-4">
-      <h1 className="font-serif text-3xl font-semibold">Story Shelf</h1>
+    <div className="space-y-6 pt-6">
+      <h1 className="display text-[2.2rem]">Story Shelf</h1>
       <p className="text-muted">
         {stories.length} {stories.length === 1 ? "visit" : "visits"} remembered on this device.
       </p>
@@ -63,10 +63,10 @@ export default function Shelf() {
             ) : (
               <button
                 onClick={() => setOpen(s.id)}
-                className="card-shadow flex w-full items-center justify-between gap-4 rounded-3xl bg-paper p-5 text-left"
+                className="pressable flex w-full items-center justify-between gap-4 rounded-[1.25rem] bg-paper p-5 text-left"
               >
                 <div>
-                  <p className="font-serif text-xl font-semibold">{s.title}</p>
+                  <p className="title text-xl">{s.title}</p>
                   <p className="text-sm text-muted">
                     {s.elderName} &amp; {s.teenName} · {s.date}
                   </p>

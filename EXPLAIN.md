@@ -31,6 +31,8 @@ The OpenAI key lives **only on the server** (in `.env.local` or Vercel settings)
 | `lib/storage.ts` | Saves and loads the Story Shelf in `localStorage` (the browser's small built-in storage). |
 | `components/MicButton.tsx` | Uses the browser's **Web Speech API** for speech-to-text. When the teen asks, it listens in the elder's language (e.g. `fil-PH` for Tagalog). |
 | `components/StoryCard.tsx` | The keepsake design. `html-to-image` turns it into a PNG for "Save image". |
+| Swipe cards (in `Visit.tsx`) | Uses the **Motion** library. `drag="x"` makes the card follow your finger. `dragElastic` makes it stretch and resist at the first and last card. When you let go, `project()` uses the flick's speed to guess where the card *would* land, so a quick small flick still changes the card. Cards leave and arrive in the same direction you swiped. |
+| `app/globals.css` | Design tokens (colors) for light and dark mode, the frosted-glass header (`backdrop-filter: blur`), iOS-style grouped forms, and accessibility settings (reduced motion, reduced transparency, more contrast). |
 | `components/TextSizeToggle.tsx` | The A+ button: adds a `big` class to the page so all text gets larger. |
 
 ## Key ideas to explain to judges

@@ -44,11 +44,12 @@ Optional env vars: `OPENAI_MODEL` (default `gpt-5-mini`) and `OPENAI_REASONING` 
 - **Vercel AI SDK 7** + **OpenAI** (`gpt-5-mini`): three API routes (`/api/deck`, `/api/followup`, `/api/story`) use **structured output with Zod schemas**, so the AI always returns clean cards and stories, never a wall of text.
 - **Web Speech API** (built into the browser) for speech-to-text
 - **html-to-image** to save the keepsake as a PNG
+- **Motion** (spring animations): Apple-style interaction design based on Apple's WWDC "Designing Fluid Interfaces" ideas. Question cards follow your finger 1:1, resist at the edges, and decide where a flick lands from its speed. Springs have no bounce by default. There's a frosted-glass header, iOS-style grouped forms, the system fonts (SF Pro / New York), automatic dark mode, and support for the reduced-motion, reduced-transparency and higher-contrast accessibility settings
 - **localStorage** for the Story Shelf. No accounts and no database, so stories stay on the device.
 
 ## AI-use disclosure
 - **In the app:** OpenAI's `gpt-5-mini` (through the Vercel AI SDK) writes the question cards and translations, suggests follow-up questions, and writes the keepsake story. A shared safety prompt (`lib/ai.ts`) keeps it warm, avoids medical/legal/financial advice, treats grief gently, and uses only facts the people actually said.
-- **While building:** I used **Claude Code (Anthropic Claude)** as a coding assistant. It helped me compare project ideas, scaffold the Next.js app, write most of the code, fix lint and build errors, test the flow in a browser, and draft this README. I chose the idea and the features, tested it, wrote the prompts' goals, and can explain how every part works (see [EXPLAIN.md](EXPLAIN.md)).
+- **While building:** I used **Claude Code (Anthropic Claude)** as a coding assistant. It helped me compare project ideas, scaffold the Next.js app, write most of the code, fix lint and build errors, test the flow in a browser, and draft this README. For the UI polish, Claude used the open-source `apple-design` agent skill (by Emil Kowalski), which summarizes Apple's interface and motion guidelines for the web. I chose the idea and the features, tested it, wrote the prompts' goals, and can explain how every part works (see [EXPLAIN.md](EXPLAIN.md)).
 
 ## Privacy
 Stories are saved only in your browser. The answers you choose to send go to OpenAI to make follow-ups and the story. Nothing else is stored.

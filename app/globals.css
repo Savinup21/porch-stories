@@ -1,18 +1,54 @@
 @import "tailwindcss";
 
-/* Warm "front porch" palette. Light only on purpose: it should feel like paper. */
+/*
+  Design tokens. Warm "front porch" palette, tuned like Apple's system colors:
+  one accent (clay), quiet grouped backgrounds, hairline separators,
+  and a matching dark mode.
+*/
 :root {
+  color-scheme: light dark;
+  --cream: #f4efe7; /* grouped background */
+  --paper: #fffdf9; /* surfaces */
+  --ink: #1d1b19;
+  --muted: #6e6a66;
+  --line: rgba(60, 50, 40, 0.13); /* hairline separator */
+  --clay: #c8553d;
+  --clay-dark: #a8432d;
+  --sage: #4f7d5c;
+  --honey: #c98a1f;
+  --sky: #3f6d9e;
+  --glass: rgba(244, 239, 231, 0.72);
+  --shadow: 0 1px 2px rgba(40, 30, 20, 0.06), 0 12px 32px -14px rgba(40, 30, 20, 0.28);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --cream: #141211;
+    --paper: #1f1c1a;
+    --ink: #f5f3f0;
+    --muted: #a39d97;
+    --line: rgba(235, 225, 215, 0.12);
+    --clay: #e0705a;
+    --clay-dark: #c95c46;
+    --sage: #86b593;
+    --honey: #e6b35c;
+    --sky: #86aedb;
+    --glass: rgba(20, 18, 17, 0.7);
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 14px 36px -14px rgba(0, 0, 0, 0.7);
+  }
+}
+
+/* The keepsake is "paper": always light, in the app and in the saved image. */
+.keepsake {
   color-scheme: light;
-  --cream: #fbf5ec;
   --paper: #fffdf8;
   --ink: #2b2420;
   --muted: #6f6259;
-  --line: #e8dccb;
+  --line: rgba(60, 50, 40, 0.13);
   --clay: #c8553d;
-  --clay-dark: #a5412c;
-  --sage: #5f8a6b;
-  --honey: #e2a33b;
-  --sky: #5b7fa6;
+  --sage: #4f7d5c;
+  --honey: #c98a1f;
+  color: var(--ink);
 }
 
 @theme inline {
@@ -26,14 +62,18 @@
   --color-sage: var(--sage);
   --color-honey: var(--honey);
   --color-sky: var(--sky);
-  --font-sans: var(--font-inter);
-  --font-serif: var(--font-fraunces);
+  /* System font first (SF Pro on Apple devices), Inter as fallback elsewhere */
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, var(--font-inter), sans-serif;
+  /* New York on Apple devices, Fraunces elsewhere */
+  --font-serif: ui-serif, "New York", var(--font-fraunces), Georgia, serif;
 }
 
 html {
   font-size: 16px;
+  overflow-x: clip;
+  -webkit-tap-highlight-color: transparent;
 }
-/* "Large text" toggle for older eyes */
+/* "Large text" toggle for older eyes. Everything is in rem, so layout scales with it. */
 html.big {
   font-size: 19px;
 }
@@ -41,85 +81,193 @@ html.big {
 body {
   background: var(--cream);
   color: var(--ink);
+  line-height: 1.5;
+  letter-spacing: 0;
+}
+
+@layer components {
+/* Typography: tracking and leading change with size (tight for big text). */
+.display {
+  font-family: var(--font-serif);
+  font-weight: 600;
+  line-height: 1.06;
+  letter-spacing: -0.025em;
+  font-optical-sizing: auto;
+}
+.title {
+  font-family: var(--font-serif);
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.018em;
+  font-optical-sizing: auto;
+}
+.eyebrow {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
 }
 
 .card-shadow {
-  box-shadow:
-    0 1px 0 rgba(43, 36, 32, 0.04),
-    0 10px 30px -12px rgba(43, 36, 32, 0.25);
+  box-shadow: var(--shadow);
 }
 
+/* Frosted-glass navigation: content scrolls underneath it. */
+.glass {
+  background: var(--glass);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  backdrop-filter: blur(20px) saturate(180%);
+}
+/* Scroll edge: a soft fade instead of a hard divider line */
+.glass::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 -12px 0;
+  height: 12px;
+  pointer-events: none;
+  background: linear-gradient(var(--glass), transparent);
+}
+
+/* Buttons: feedback on press (pointer-down), instant. */
 .btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
   border-radius: 999px;
-  padding: 0.85rem 1.4rem;
+  padding: 0.8rem 1.35rem;
   font-weight: 600;
-  min-height: 48px;
-  transition: transform 0.1s ease, background 0.2s ease;
+  letter-spacing: -0.005em;
+  min-height: 3rem;
+  transition:
+    transform 100ms ease-out,
+    background-color 150ms ease-out,
+    opacity 150ms ease-out;
+  user-select: none;
 }
-.btn:active {
-  transform: scale(0.98);
+.btn:active:not(:disabled) {
+  transform: scale(0.97);
 }
 .btn:disabled {
-  opacity: 0.55;
+  opacity: 0.45;
   cursor: not-allowed;
 }
 .btn-primary {
   background: var(--clay);
   color: white;
 }
-.btn-primary:hover:not(:disabled) {
+.btn-primary:active:not(:disabled) {
   background: var(--clay-dark);
 }
+@media (hover: hover) {
+  .btn-primary:hover:not(:disabled) {
+    background: var(--clay-dark);
+  }
+  .btn-ghost:hover:not(:disabled) {
+    background: var(--paper);
+  }
+}
 .btn-ghost {
-  background: transparent;
-  border: 1.5px solid var(--line);
+  background: color-mix(in srgb, var(--paper) 55%, transparent);
+  box-shadow: inset 0 0 0 1px var(--line);
   color: var(--ink);
 }
-.btn-ghost:hover:not(:disabled) {
+.pressable {
+  transition: transform 100ms ease-out, background-color 150ms ease-out;
+}
+.pressable:active {
+  transform: scale(0.98);
+}
+
+/* iOS-style "inset grouped" form */
+.group {
+  overflow: hidden;
+  border-radius: 1rem;
   background: var(--paper);
+}
+.row {
+  display: block;
+  padding: 0.7rem 1rem;
+}
+.row + .row {
+  box-shadow: inset 0 1px 0 var(--line);
+}
+.row-label {
+  display: block;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+.row-input {
+  width: 100%;
+  background: transparent;
+  outline: none;
+  font-size: 1.05rem;
+  padding: 0.15rem 0;
+  color: var(--ink);
+}
+.row-input::placeholder {
+  color: color-mix(in srgb, var(--muted) 60%, transparent);
+}
+.row:focus-within .row-label {
+  color: var(--clay);
 }
 
 .field {
   width: 100%;
-  border-radius: 14px;
-  border: 1.5px solid var(--line);
+  border-radius: 1rem;
   background: var(--paper);
+  box-shadow: inset 0 0 0 1px var(--line);
   padding: 0.8rem 1rem;
-  font-size: 1rem;
+  font-size: 1.05rem;
   outline: none;
+  color: var(--ink);
 }
 .field:focus {
-  border-color: var(--clay);
+  box-shadow: inset 0 0 0 2px var(--clay);
 }
 
-@keyframes rise {
-  from {
-    opacity: 0;
-    transform: translateY(10px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-.rise {
-  animation: rise 0.4s ease both;
-}
+} /* end @layer components */
 
 @keyframes pulse-ring {
   0% {
-    box-shadow: 0 0 0 0 rgba(200, 85, 61, 0.5);
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--clay) 50%, transparent);
   }
   100% {
-    box-shadow: 0 0 0 18px rgba(200, 85, 61, 0);
+    box-shadow: 0 0 0 16px transparent;
   }
 }
 .recording {
-  animation: pulse-ring 1.2s ease-out infinite;
+  animation: pulse-ring 1.4s ease-out infinite;
+}
+
+/* Accessibility: gentler motion, solid materials, stronger edges */
+@media (prefers-reduced-motion: reduce) {
+  .recording {
+    animation: none;
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--clay) 40%, transparent);
+  }
+  .btn:active:not(:disabled),
+  .pressable:active {
+    transform: none;
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .glass {
+    background: var(--cream);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+}
+@media (prefers-contrast: more) {
+  :root {
+    --line: rgba(60, 50, 40, 0.45);
+  }
+  .glass {
+    background: var(--cream);
+    backdrop-filter: none;
+    box-shadow: 0 1px 0 var(--ink);
+  }
 }
 
 @media print {

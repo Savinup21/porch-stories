@@ -1,9 +1,9 @@
 const colors: Record<string, string> = {
-  Childhood: "bg-honey/20 text-[#8a5a0b]",
-  Firsts: "bg-clay/15 text-clay-dark",
-  "Hard times": "bg-ink/10 text-ink",
-  Wisdom: "bg-sage/15 text-sage",
-  "Teach me": "bg-sky/15 text-sky",
+  Childhood: "bg-honey/15 text-honey",
+  Firsts: "bg-clay/12 text-clay",
+  "Hard times": "bg-ink/8 text-ink",
+  Wisdom: "bg-sage/12 text-sage",
+  "Teach me": "bg-sky/12 text-sky",
   "Your turn": "bg-clay text-white",
 };
 
