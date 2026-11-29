@@ -8,7 +8,9 @@ Your phone (browser)                    Our server (Next.js API routes)         
 ──────────────────────                  ───────────────────────────────          ──────
 Setup form  ── profile ──────────────▶  /api/deck      ── prompt + schema ──▶   gpt-5-mini
 Card screen ◀── 8 cards (JSON) ───────                 ◀── JSON ──────────────
-Mic → text  ── question + answer ────▶  /api/followup  ──────────────────────▶
+Mic audio   ── recording ───────────▶  /api/transcribe ── audio ─────────────▶   gpt-4o-transcribe
+Answer box  ◀── text ─────────────────
+Answer      ── question + answer ────▶  /api/followup  ──────────────────────▶
             ◀── 2 follow-ups ─────────
 Finish      ── all answers ──────────▶  /api/story     ──────────────────────▶
 Keepsake    ◀── title, quote, story ──
@@ -29,7 +31,9 @@ The OpenAI key lives **only on the server** (in `.env.local` or Vercel settings)
 | `lib/ai.ts` | Picks the model and holds the **safety prompt** used by every route (warm tone, no medical advice, gentle about grief, don't invent facts). |
 | `lib/fallback.ts` | 8 starter cards used only if the AI is down, so a visit never gets stuck. |
 | `lib/storage.ts` | Saves and loads the Story Shelf in `localStorage` (the browser's small built-in storage). |
-| `components/MicButton.tsx` | Uses the browser's **Web Speech API** for speech-to-text. When the teen asks, it listens in the elder's language (e.g. `fil-PH` for Tagalog). |
+| `components/MicButton.tsx` | Records audio with the browser's **MediaRecorder**, sends it to `/api/transcribe`, and pastes the text into the answer box. |
+| `app/api/transcribe/route.ts` | Sends the recording to OpenAI `gpt-4o-transcribe` and returns the text. It detects the language automatically. |
+| `components/StoryCard.tsx` | The keepsake: an SVG sunset-porch header, a big quote, a drop cap, a Venn diagram of what the two people share, a "next visit" ticket, and handwritten signatures. |
 | `components/StoryCard.tsx` | The keepsake design. `html-to-image` turns it into a PNG for "Save image". |
 | Swipe cards (in `Visit.tsx`) | Uses the **Motion** library. `drag="x"` makes the card follow your finger. `dragElastic` makes it stretch and resist at the first and last card. When you let go, `project()` uses the flick's speed to guess where the card *would* land, so a quick small flick still changes the card. Cards leave and arrive in the same direction you swiped. |
 | `app/globals.css` | Design tokens (colors) for light and dark mode, the frosted-glass header (`backdrop-filter: blur`), iOS-style grouped forms, and accessibility settings (reduced motion, reduced transparency, more contrast). |
@@ -45,7 +49,8 @@ The OpenAI key lives **only on the server** (in `.env.local` or Vercel settings)
 ## What I learned (fill in with your own words)
 - How a frontend talks to a backend API route, and why API keys must stay on the server.
 - How to prompt an AI with a schema to get reliable JSON.
-- How browser speech recognition works, and that it only works in some browsers (so I added typing as a backup).
+- Browser speech recognition only works in some browsers, so I switched to recording audio and transcribing it on the server.
+- Debugging: the keepsake image exported as a black box because the image library couldn't handle an SVG texture, so I replaced it with gradients.
 - Designing for two very different users at once (a 15-year-old and an 80-year-old): big text, big buttons, simple words.
 - *Add: what surprised you when you tested it with a real person.*
 

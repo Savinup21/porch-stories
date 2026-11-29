@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Fraunces, Inter } from "next/font/google";
+import { Caveat, Fraunces, Inter } from "next/font/google";
 import Link from "next/link";
 import TextSizeToggle from "@/components/TextSizeToggle";
 import "./globals.css";
@@ -7,6 +7,8 @@ import "./globals.css";
 // Fallback fonts for devices without Apple's system fonts (SF Pro / New York).
 const inter = Inter({ variable: "--font-inter", subsets: ["latin"] });
 const fraunces = Fraunces({ variable: "--font-fraunces", subsets: ["latin"] });
+// Handwriting, only for the signatures on the keepsake
+const caveat = Caveat({ variable: "--font-caveat", subsets: ["latin"] });
 
 export const metadata: Metadata = {
   title: "Porch Stories",
@@ -23,7 +25,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${inter.variable} ${fraunces.variable} h-full antialiased`}>
+    <html lang="en" className={`${inter.variable} ${fraunces.variable} ${caveat.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col font-sans">
         <header className="glass no-print sticky top-0 z-30">
           <div className="mx-auto flex w-full max-w-3xl items-center justify-between px-4 py-3">

@@ -273,6 +273,30 @@ body {
 .print-only {
   display: none;
 }
+
+/* ---------- Keepsake card ---------- */
+/* Soft paper grain (an SVG noise texture) */
+.paper-texture {
+  /* Warm paper: soft light from the top, a little sunset glow at the bottom.
+     (Pure gradients, so it also exports cleanly to an image.) */
+  background-color: #fffaf1;
+  background-image:
+    radial-gradient(120% 70% at 50% 0%, rgba(255, 255, 255, 0.9), transparent 60%),
+    radial-gradient(110% 50% at 50% 100%, rgba(242, 183, 101, 0.16), transparent 70%),
+    linear-gradient(90deg, rgba(120, 80, 40, 0.035), transparent 12%, transparent 88%, rgba(120, 80, 40, 0.035));
+}
+.dropcap-letter {
+  float: left;
+  font-family: var(--font-serif);
+  font-weight: 600;
+  font-size: 3.6em;
+  line-height: 0.82;
+  padding: 0.08em 0.1em 0 0;
+  color: #c8553d;
+}
+.hand {
+  font-family: var(--font-caveat), "Segoe Script", cursive;
+}
 @media print {
   .no-print {
     display: none !important;

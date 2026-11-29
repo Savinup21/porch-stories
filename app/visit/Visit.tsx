@@ -104,21 +104,22 @@ export default function Visit({ demo }: { demo: boolean }) {
   }
 
   // ---- Step 1: make the deck ----
-  async function makeDeck(e?: React.FormEvent) {
+  async function makeDeck(e?: React.FormEvent, override?: Profile) {
     e?.preventDefault();
-    if (!profile.teenName.trim() || !profile.elderName.trim()) {
-      setError("Please fill in both names.");
+    const p = override ?? profile;
+    if (!p.teenName.trim() || !p.elderName.trim()) {
+      setError("Please fill in both names first.");
       return;
     }
     setError("");
     setStage("loading");
     try {
-      const data = await postJSON<{ cards: Card[] }>("/api/deck", profile);
+      const data = await postJSON<{ cards: Card[] }>("/api/deck", p);
       setCards(data.cards);
       setUsedBackup(false);
     } catch (err) {
       setError((err as Error).message);
-      setCards(starterDeck(profile));
+      setCards(starterDeck(p));
       setUsedBackup(true);
     }
     setI(0);
@@ -132,8 +133,6 @@ export default function Visit({ demo }: { demo: boolean }) {
   const answeredCount = Object.values(answers).filter((a) => a.text.trim()).length;
   const askerName = card?.asker === "elder" ? profile.elderName : profile.teenName;
   const answererName = card?.asker === "elder" ? profile.teenName : profile.elderName;
-  // When the elder answers, listen in their language; when the teen answers, English.
-  const micLang = card?.asker === "teen" ? LANGUAGES[profile.language] ?? "en-US" : "en-US";
 
   function setAnswer(text: string) {
     setAnswers((a) => ({ ...a, [i]: { ...a[i], text } }));
@@ -296,7 +295,21 @@ export default function Visit({ demo }: { demo: boolean }) {
         </fieldset>
 
         <div className="space-y-2.5">
-          <p className="eyebrow px-1 text-muted">About them · optional, makes the cards way better</p>
+          <div className="flex items-end justify-between gap-3 px-1">
+            <p className="eyebrow text-muted">About them · optional, makes the cards way better</p>
+            {/* Don't know these details? Skip straight to general cards. */}
+            <button
+              type="button"
+              onClick={() => {
+                const p = { ...profile, grewUp: "", era: "", work: "", loves: "" };
+                setProfile(p);
+                makeDeck(undefined, p);
+              }}
+              className="pressable shrink-0 rounded-full bg-ink/6 px-3 py-1.5 text-sm font-semibold text-clay"
+            >
+              Skip
+            </button>
+          </div>
           <div className="group">
             <label className="row">
               <span className="row-label">Where they grew up</span>
@@ -326,7 +339,11 @@ export default function Visit({ demo }: { demo: boolean }) {
         </div>
 
         {error && <p className="text-sm text-clay">{error}</p>}
-        <button className="btn btn-primary w-full text-[1.05rem]">Make our question cards</button>
+        <button className="btn btn-primary w-full text-[1.05rem]">
+          {[profile.grewUp, profile.era, profile.work, profile.loves].some((v) => v.trim())
+            ? "Make our question cards"
+            : "Skip details & make cards"}
+        </button>
       </form>
     );
   else if (stage === "loading" || stage === "writing")
@@ -522,8 +539,7 @@ export default function Visit({ demo }: { demo: boolean }) {
         <div className="group space-y-3 p-5">
           <p className="row-label">{answererName}&rsquo;s answer</p>
           <MicButton
-            key={`${i}-${micLang}`}
-            lang={micLang}
+            key={i}
             onText={(t) => setAnswers((a) => ({ ...a, [i]: { ...a[i], text: ((a[i]?.text ?? "") + " " + t).trim() } }))}
           />
           <textarea

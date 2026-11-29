@@ -20,12 +20,12 @@ Built for the **CSC Winter Sparkathon 2026** (theme: technology that brings peop
 2. **Personal question cards.** AI writes 8 cards only *this* person could answer (about their town, their job, their hobby), in themes like Childhood, Firsts, Hard times, Wisdom and **Teach me** (they teach you a song, a recipe step, a phrase).
 3. **It goes both ways.** Two **"Your turn"** cards flip the conversation: the elder asks the teen. The app tells you when to *pass the phone*.
 4. **Bilingual.** If the elder speaks Tagalog, Spanish, Hindi and more, each card also appears in their language, and the mic listens in their language.
-5. **Really listen.** Tap the mic and speak the answer (or type it). The AI picks up a specific detail and suggests two gentle follow-up questions. Tap one and it becomes the next card.
+5. **Really listen.** Tap the mic and speak the answer in any language. It's transcribed and pasted into the answer box, where you can edit it, or you can just type. The AI picks up a specific detail and suggests two gentle follow-up questions. Tap one and it becomes the next card.
 6. **Keepsake story.** At the end, AI writes a story card with the best quote, a short story of the visit, *what you two share*, and an idea for the next visit. Save it as an image, print it, or find it later on the **Story Shelf**.
 
 7. **Keep it going.** Send the keepsake straight to them through the phone's share sheet (WhatsApp, Messages, etc.), and add the next visit to your calendar with one tap.
 
-Other touches: **read aloud** on every card (in English or the elder's language), **printable cards** for visits without a phone (senior centers, volunteers), a large-text button, a **How it works** page explaining what the AI does and doesn't do, starter cards if the AI is unreachable, and a demo family (`/visit?demo=1`).
+Other touches: a **Skip** button for details you don't know, **read aloud** on every card (in English or the elder's language), **printable cards** for visits without a phone (senior centers, volunteers), a large-text button, a **How it works** page explaining what the AI does and doesn't do, starter cards if the AI is unreachable, and a demo family (`/visit?demo=1`).
 
 ## How to run it
 You need Node.js 22+ and an OpenAI API key.
@@ -37,20 +37,20 @@ npm install
 echo "OPENAI_API_KEY=sk-..." > .env.local
 npm run dev
 ```
-Open http://localhost:3000. Use Chrome or Edge for the voice mic.
+Open http://localhost:3000.
 
 Optional env vars: `OPENAI_MODEL` (default `gpt-5-mini`) and `OPENAI_REASONING` (default `minimal`).
 
 ## How it's built
 - **Next.js 16** (React, TypeScript) + **Tailwind CSS**
 - **Vercel AI SDK 7** + **OpenAI** (`gpt-5-mini`): three API routes (`/api/deck`, `/api/followup`, `/api/story`) use **structured output with Zod schemas**, so the AI always returns clean cards and stories, never a wall of text.
-- **Web Speech API** (built into the browser) for speech-to-text
+- **OpenAI `gpt-4o-transcribe`** for speech-to-text (`/api/transcribe`): the browser records with MediaRecorder, and the text is pasted into the answer box. Works on iPhone, Android and desktop, and in any language
 - **html-to-image** to save the keepsake as a PNG
 - **Motion** (spring animations): Apple-style interaction design based on Apple's WWDC "Designing Fluid Interfaces" ideas. Question cards follow your finger 1:1, resist at the edges, and decide where a flick lands from its speed. Springs have no bounce by default. There's a frosted-glass header, iOS-style grouped forms, the system fonts (SF Pro / New York), automatic dark mode, and support for the reduced-motion, reduced-transparency and higher-contrast accessibility settings
 - **localStorage** for the Story Shelf. No accounts and no database, so stories stay on the device.
 
 ## AI-use disclosure
-- **In the app:** OpenAI's `gpt-5-mini` (through the Vercel AI SDK) writes the question cards and translations, suggests follow-up questions, and writes the keepsake story. A shared safety prompt (`lib/ai.ts`) keeps it warm, avoids medical/legal/financial advice, treats grief gently, and uses only facts the people actually said.
+- **In the app:** OpenAI's `gpt-4o-transcribe` turns spoken answers into text. OpenAI's `gpt-5-mini` (through the Vercel AI SDK) writes the question cards and translations, suggests follow-up questions, and writes the keepsake story. A shared safety prompt (`lib/ai.ts`) keeps it warm, avoids medical/legal/financial advice, treats grief gently, and uses only facts the people actually said.
 - **While building:** I used **Claude Code (Anthropic Claude)** as a coding assistant. It helped me compare project ideas, scaffold the Next.js app, write most of the code, fix lint and build errors, test the flow in a browser, and draft this README. For the UI polish, Claude used the open-source `apple-design` agent skill (by Emil Kowalski), which summarizes Apple's interface and motion guidelines for the web. I chose the idea and the features, tested it, wrote the prompts' goals, and can explain how every part works (see [EXPLAIN.md](EXPLAIN.md)).
 
 ## Privacy

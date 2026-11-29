@@ -17,8 +17,8 @@ const pipeline = [
   {
     step: "You talk, the app listens",
     detail:
-      "The browser's built-in speech recognition turns speech into text (in Chrome this can use Google's servers). No audio is saved. Prefer not to? Just type.",
-    tag: "Web Speech API",
+      "Tap the mic and talk in any language. The recording is sent to OpenAI to turn into text, which lands in the answer box for you to check. Audio is never saved. Prefer not to? Just type.",
+    tag: "/api/transcribe",
   },
   {
     step: "AI suggests a follow-up",
