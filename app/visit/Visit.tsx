@@ -103,7 +103,7 @@ export default function Visit({ demo }: { demo: boolean }) {
     haptic();
   }
 
-  // ---- Step 1: make the deck ----
+  // Step 1: make the deck
   async function makeDeck(e?: React.FormEvent, override?: Profile) {
     e?.preventDefault();
     const p = override ?? profile;
@@ -138,7 +138,7 @@ export default function Visit({ demo }: { demo: boolean }) {
     setAnswers((a) => ({ ...a, [i]: { ...a[i], text } }));
   }
 
-  // ---- Step 2: follow-up ideas from what was said ----
+  // Step 2: follow-up ideas from what was said
   async function getFollowups() {
     if (!answer.trim()) return;
     setAnswers((a) => ({ ...a, [i]: { ...a[i], asking: true } }));
@@ -180,7 +180,7 @@ export default function Visit({ demo }: { demo: boolean }) {
     else if (landing > 110) goTo(i - 1);
   }
 
-  // ---- Step 3: write the keepsake ----
+  // Step 3: write the keepsake
   async function finish() {
     const moments: Moment[] = cards
       .map((c, idx) => ({ question: c.question, asker: c.asker, answer: answers[idx]?.text?.trim() ?? "" }))
@@ -235,7 +235,7 @@ export default function Visit({ demo }: { demo: boolean }) {
   async function share() {
     const url = await makeImage();
     if (!url) return;
-    const shared = await shareImage(url, fileName, `Our story from today, ${story?.elderName} ❤️`);
+    const shared = await shareImage(url, fileName, `Our story from today with ${story?.elderName}`);
     if (!shared) downloadDataUrl(url, fileName);
   }
 
@@ -273,7 +273,7 @@ export default function Visit({ demo }: { demo: boolean }) {
         </div>
 
         <fieldset className="space-y-2.5">
-          <legend className="eyebrow mb-2.5 px-1 text-muted">They are your</legend>
+          <legend className="mb-2.5 px-1 text-sm font-semibold text-muted">They are your</legend>
           <div className="flex flex-wrap gap-2">
             {RELATIONSHIPS.map(([value, label]) => {
               const on = profile.relationship === value;
@@ -296,7 +296,7 @@ export default function Visit({ demo }: { demo: boolean }) {
 
         <div className="space-y-2.5">
           <div className="flex items-end justify-between gap-3 px-1">
-            <p className="eyebrow text-muted">About them · optional, makes the cards way better</p>
+            <p className="text-sm font-semibold text-muted">About them <span className="font-normal">(optional, but the cards get better)</span></p>
             {/* Don't know these details? Skip straight to general cards. */}
             <button
               type="button"
@@ -377,7 +377,7 @@ export default function Visit({ demo }: { demo: boolean }) {
     content = (
       <div className="mx-auto max-w-xl space-y-6 pt-6">
         <div className="no-print text-center">
-          <p className="eyebrow text-sage">Saved to your Story Shelf</p>
+          <p className="text-sm text-muted">Saved to your Story Shelf</p>
           <h1 className="display mt-1 text-[2.2rem]">Your keepsake</h1>
         </div>
         {/* "Materialize": the card arrives like paper coming into focus */}
@@ -426,7 +426,7 @@ export default function Visit({ demo }: { demo: boolean }) {
       </div>
     );
   else {
-    // ---- Deck screen ----
+    // Deck screen
     const prevAsker = i > 0 ? cards[i - 1]?.asker : "teen";
     const passPhone = card && card.asker !== prevAsker;
     const offset = reduce ? 0 : 340;
@@ -626,7 +626,7 @@ export default function Visit({ demo }: { demo: boolean }) {
           <h1 className="title mb-1 text-2xl">
             Porch Stories · {profile.teenName} &amp; {profile.elderName}
           </h1>
-          <p className="mb-4 text-sm">Cut along the lines. Take turns. Really listen.</p>
+          <p className="mb-4 text-sm">Cut along the lines and take turns asking.</p>
           <div className="grid grid-cols-2 gap-3">
             {cards.map((c, idx) => (
               <div key={idx} className="break-inside-avoid rounded-xl border border-dashed border-black/40 p-4">

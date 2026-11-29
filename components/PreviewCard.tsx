@@ -24,7 +24,7 @@ export default function PreviewCard() {
       >
         <span className="rounded-full bg-sky/15 px-3 py-1 text-xs font-semibold text-sky">Teach me</span>
         <p className="title text-2xl">
-          &ldquo;Grandma, can you teach me the first line of the song your mother sang in Manila?&rdquo;
+          &ldquo;Lola, can you teach me the first line of the song your mother sang in Iloilo?&rdquo;
         </p>
         <p className="text-sm text-muted">Tip: hum along, even if you get it wrong.</p>
       </motion.div>

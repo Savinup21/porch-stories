@@ -43,19 +43,16 @@ export default function How() {
   return (
     <div className="mx-auto max-w-xl space-y-10 pt-6">
       <div>
-        <p className="eyebrow text-sage">Under the hood</p>
-        <h1 className="display mt-1 text-[2.3rem]">How Porch Stories works</h1>
+        <h1 className="display text-[2.3rem]">How Porch Stories works</h1>
         <p className="mt-2 text-muted">
-          AI does the prep work and the writing. The connection is all yours.
+          The AI writes the questions and the story. The two of you do the talking.
         </p>
       </div>
 
       <ol className="group">
         {pipeline.map((p, n) => (
-          <li key={p.step} className="row flex gap-4 py-4">
-            <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-clay text-sm font-semibold text-white">
-              {n + 1}
-            </span>
+          <li key={p.step} className="row flex gap-3 py-4">
+            <span className="title w-5 shrink-0 text-[1.15rem] text-clay tabular-nums">{n + 1}.</span>
             <div className="space-y-1">
               <div className="flex flex-wrap items-center gap-2">
                 <h2 className="font-semibold tracking-tight">{p.step}</h2>
@@ -71,9 +68,8 @@ export default function How() {
         <h2 className="title text-[1.5rem]">What the AI doesn&rsquo;t do</h2>
         <ul className="group">
           {doesnt.map((d) => (
-            <li key={d} className="row flex gap-3 py-3.5">
-              <span className="text-sage">✓</span>
-              <span>{d}</span>
+            <li key={d} className="row py-3.5">
+              {d}
             </li>
           ))}
         </ul>

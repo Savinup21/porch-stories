@@ -1,16 +1,17 @@
 import type { Metadata, Viewport } from "next";
-import { Caveat, Fraunces, Inter } from "next/font/google";
+import { Caveat, Source_Serif_4 } from "next/font/google";
 import Link from "next/link";
+import Logo from "@/components/Logo";
 import TextSizeToggle from "@/components/TextSizeToggle";
 import "./globals.css";
 
-// Fallback fonts for devices without Apple's system fonts (SF Pro / New York).
-const inter = Inter({ variable: "--font-inter", subsets: ["latin"] });
-const fraunces = Fraunces({ variable: "--font-fraunces", subsets: ["latin"] });
+// Serif fallback for devices without Apple's New York. Body text uses each device's own system font.
+const serif = Source_Serif_4({ variable: "--font-serif-fallback", subsets: ["latin"] });
 // Handwriting, only for the signatures on the keepsake
 const caveat = Caveat({ variable: "--font-caveat", subsets: ["latin"] });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://porch-stories.vercel.app"),
   title: "Porch Stories",
   description:
     "Turn a visit with a grandparent or older neighbor into a real conversation, and a story you both keep.",
@@ -25,14 +26,12 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${inter.variable} ${fraunces.variable} ${caveat.variable} h-full antialiased`}>
+    <html lang="en" className={`${serif.variable} ${caveat.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col font-sans">
         <header className="glass no-print sticky top-0 z-30">
           <div className="mx-auto flex w-full max-w-3xl items-center justify-between px-4 py-3">
             <Link href="/" className="pressable flex items-center gap-2 text-[1.05rem] font-semibold tracking-tight">
-              <span aria-hidden className="grid h-8 w-8 place-items-center rounded-[0.6rem] bg-clay text-white">
-                ☼
-              </span>
+              <Logo />
               Porch Stories
             </Link>
             <nav className="flex items-center gap-0.5 text-sm">

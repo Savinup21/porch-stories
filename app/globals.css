@@ -62,10 +62,10 @@
   --color-sage: var(--sage);
   --color-honey: var(--honey);
   --color-sky: var(--sky);
-  /* System font first (SF Pro on Apple devices), Inter as fallback elsewhere */
-  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, var(--font-inter), sans-serif;
-  /* New York on Apple devices, Fraunces elsewhere */
-  --font-serif: ui-serif, "New York", var(--font-fraunces), Georgia, serif;
+  /* Each device's own UI font: SF Pro on Apple, Segoe UI on Windows, Roboto on Android */
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Segoe UI", Roboto, sans-serif;
+  /* New York on Apple devices, Source Serif elsewhere */
+  --font-serif: ui-serif, "New York", var(--font-serif-fallback), Georgia, serif;
 }
 
 html {
@@ -275,7 +275,6 @@ body {
 }
 
 /* ---------- Keepsake card ---------- */
-/* Soft paper grain (an SVG noise texture) */
 .paper-texture {
   /* Warm paper: soft light from the top, a little sunset glow at the bottom.
      (Pure gradients, so it also exports cleanly to an image.) */

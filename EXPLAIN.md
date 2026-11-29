@@ -33,8 +33,7 @@ The OpenAI key lives **only on the server** (in `.env.local` or Vercel settings)
 | `lib/storage.ts` | Saves and loads the Story Shelf in `localStorage` (the browser's small built-in storage). |
 | `components/MicButton.tsx` | Records audio with the browser's **MediaRecorder**, sends it to `/api/transcribe`, and pastes the text into the answer box. |
 | `app/api/transcribe/route.ts` | Sends the recording to OpenAI `gpt-4o-transcribe` and returns the text. It detects the language automatically. |
-| `components/StoryCard.tsx` | The keepsake: an SVG sunset-porch header, a big quote, a drop cap, a Venn diagram of what the two people share, a "next visit" ticket, and handwritten signatures. |
-| `components/StoryCard.tsx` | The keepsake design. `html-to-image` turns it into a PNG for "Save image". |
+| `components/StoryCard.tsx` | The keepsake: an SVG sunset-porch header, a big quote, a drop cap, a Venn diagram of what the two people share, a "next visit" ticket, and handwritten signatures. `html-to-image` turns it into a PNG for "Save image". |
 | Swipe cards (in `Visit.tsx`) | Uses the **Motion** library. `drag="x"` makes the card follow your finger. `dragElastic` makes it stretch and resist at the first and last card. When you let go, `project()` uses the flick's speed to guess where the card *would* land, so a quick small flick still changes the card. Cards leave and arrive in the same direction you swiped. |
 | `app/globals.css` | Design tokens (colors) for light and dark mode, the frosted-glass header (`backdrop-filter: blur`), iOS-style grouped forms, and accessibility settings (reduced motion, reduced transparency, more contrast). |
 | `components/TextSizeToggle.tsx` | The A+ button: adds a `big` class to the page so all text gets larger. |

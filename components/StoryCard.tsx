@@ -1,5 +1,6 @@
 import { forwardRef } from "react";
 import type { Story } from "@/lib/schemas";
+import Logo from "./Logo";
 
 type Props = Story & { teenName: string; elderName: string; date: string };
 
@@ -12,7 +13,7 @@ const StoryCard = forwardRef<HTMLDivElement, Props>(function StoryCard(s, ref) {
       className="keepsake paper-texture relative overflow-hidden rounded-[2rem] text-[#2b2420]"
       style={{ boxShadow: "0 2px 4px rgba(60,40,20,.08), 0 24px 60px -20px rgba(60,40,20,.45)" }}
     >
-      {/* ---- Sunset over the porch ---- */}
+      {/* Sunset over the porch */}
       <div className="relative h-[13.5rem] overflow-hidden">
         <PorchScene />
         <div className="relative px-7 pt-6 text-white">
@@ -85,7 +86,7 @@ const StoryCard = forwardRef<HTMLDivElement, Props>(function StoryCard(s, ref) {
         </div>
 
         <p className="mt-6 flex items-center justify-center gap-1.5 text-[0.7rem] font-semibold tracking-[0.14em] text-[#a8988a] uppercase">
-          <span className="grid h-4 w-4 place-items-center rounded-[4px] bg-[#c8553d] text-[0.6rem] text-white">☼</span>
+          <Logo className="h-4 w-4" />
           Porch Stories
         </p>
       </div>

@@ -1,4 +1,4 @@
-# ☼ Porch Stories
+# Porch Stories
 
 **Turn a visit with a grandparent or older neighbor into a real two-way conversation, and a story you both keep.**
 
