@@ -2,6 +2,8 @@
 
 **Turn a visit with a grandparent or older neighbor into a real two-way conversation, and a story you both keep.**
 
+**Live demo: https://porch-stories.vercel.app** (try the demo family: https://porch-stories.vercel.app/visit?demo=1)
+
 Built for the **CSC Winter Sparkathon 2026** (theme: technology that brings people together).
 
 | Home | Question cards + live follow-ups | Keepsake |

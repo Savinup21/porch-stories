@@ -46,6 +46,6 @@ nextjs, react, typescript, tailwindcss, vercel-ai-sdk, openai, zod, web-speech-a
 - **During development:** I used Claude Code (Anthropic) as an AI coding assistant to brainstorm and compare ideas, scaffold the app, write much of the code, debug build/lint errors, test the flow in a browser, and draft the README. I picked the idea and features, tested it with real people, and can explain how each part works.
 
 ## Links
-- Live demo: <VERCEL URL>
-- GitHub: <REPO URL>
+- Live demo: https://porch-stories.vercel.app
+- GitHub: https://github.com/Savinup21/porch-stories
 - Video: <YOUTUBE URL>
