@@ -11,6 +11,7 @@ import { postJSON } from "@/lib/api";
 import { starterDeck } from "@/lib/fallback";
 import type { Card, Followup, Moment, Profile, Story } from "@/lib/schemas";
 import { saveToShelf, type SavedStory } from "@/lib/storage";
+import { canSpeak, downloadDataUrl, downloadNextVisit, shareImage, speak } from "@/lib/extras";
 
 // Languages the elder might prefer, with the code the browser mic uses.
 const LANGUAGES: Record<string, string> = {
@@ -79,6 +80,8 @@ function haptic(ms = 8) {
 
 export default function Visit({ demo }: { demo: boolean }) {
   const reduce = useReducedMotion();
+  // Only true in the browser; cards appear after the user acts, so no hydration mismatch.
+  const [speechOk] = useState(canSpeak);
   const [stage, setStage] = useState<Stage>("setup");
   const [profile, setProfile] = useState<Profile>(demo ? DEMO : EMPTY);
   const [cards, setCards] = useState<Card[]>([]);
@@ -212,17 +215,29 @@ export default function Visit({ demo }: { demo: boolean }) {
     }
   }
 
-  async function download() {
-    if (!cardRef.current) return;
+  const fileName = `porch-story-${profile.elderName.replace(/\s+/g, "-").toLowerCase()}.png`;
+
+  async function makeImage() {
+    if (!cardRef.current) return null;
     try {
-      const url = await toPng(cardRef.current, { pixelRatio: 2, backgroundColor: "#f4efe7" });
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `porch-story-${profile.elderName.replace(/\s+/g, "-").toLowerCase()}.png`;
-      a.click();
+      return await toPng(cardRef.current, { pixelRatio: 2, backgroundColor: "#f4efe7" });
     } catch {
       setError("Couldn't make the image. Try Print instead.");
+      return null;
     }
+  }
+
+  async function download() {
+    const url = await makeImage();
+    if (url) downloadDataUrl(url, fileName);
+  }
+
+  // Send the keepsake straight to them (WhatsApp, Messages…). Falls back to saving the image.
+  async function share() {
+    const url = await makeImage();
+    if (!url) return;
+    const shared = await shareImage(url, fileName, `Our story from today, ${story?.elderName} ❤️`);
+    if (!shared) downloadDataUrl(url, fileName);
   }
 
   // Screens cross-fade and rise slightly; with reduced motion, only fade.
@@ -357,19 +372,30 @@ export default function Visit({ demo }: { demo: boolean }) {
           <StoryCard ref={cardRef} {...story} />
         </motion.div>
         {error && <p className="text-sm text-clay">{error}</p>}
-        <div className="no-print grid gap-3 sm:grid-cols-3">
-          <button onClick={download} className="btn btn-primary">
-            Save image
+        <div className="no-print space-y-3">
+          <button onClick={share} className="btn btn-primary w-full text-[1.05rem]">
+            Send it to {story.elderName}
           </button>
-          <button onClick={() => window.print()} className="btn btn-ghost">
-            Print
+          <button
+            onClick={() => downloadNextVisit(story.elderName, story.nextVisit)}
+            className="btn btn-ghost w-full"
+          >
+            Add next visit to my calendar
           </button>
-          <Link href="/shelf" className="btn btn-ghost">
-            Story Shelf
-          </Link>
+          <div className="grid grid-cols-3 gap-3">
+            <button onClick={download} className="btn btn-ghost px-2 text-sm">
+              Save image
+            </button>
+            <button onClick={() => window.print()} className="btn btn-ghost px-2 text-sm">
+              Print
+            </button>
+            <Link href="/shelf" className="btn btn-ghost px-2 text-sm">
+              Shelf
+            </Link>
+          </div>
         </div>
         <p className="no-print text-center text-sm text-muted">
-          Send it to {story.elderName}, or print it and leave it on the fridge.{" "}
+          Or print it and leave it on the fridge.{" "}
           <button
             className="font-medium text-clay"
             onClick={() => {
@@ -471,7 +497,20 @@ export default function Visit({ demo }: { demo: boolean }) {
               </div>
               <p className="title text-[1.6rem] md:text-[1.9rem]">{card.question}</p>
               {card.translated && <p className="title text-[1.1rem] font-normal text-muted italic">{card.translated}</p>}
-              <p className="text-sm text-sage">{card.tip}</p>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <p className="text-sm text-sage">{card.tip}</p>
+                {speechOk && (
+                  <div className="flex gap-1.5" onPointerDownCapture={(e) => e.stopPropagation()}>
+                    <ReadAloud label="Read aloud" onClick={() => speak(card.question, "en-US")} />
+                    {card.translated && (
+                      <ReadAloud
+                        label={profile.language}
+                        onClick={() => speak(card.translated, LANGUAGES[profile.language] ?? "en-US")}
+                      />
+                    )}
+                  </div>
+                )}
+              </div>
             </motion.div>
           </AnimatePresence>
           {!reduce && i === 0 && answeredCount === 0 && (
@@ -550,15 +589,58 @@ export default function Visit({ demo }: { demo: boolean }) {
             Done talking? Make our story now
           </button>
         )}
+        <button onClick={() => window.print()} className="w-full text-center text-sm text-muted">
+          No phone at the visit? <span className="font-medium text-clay">Print these cards</span>
+        </button>
       </div>
     );
   }
 
   return (
-    <AnimatePresence mode="wait" initial={false}>
-      <motion.div key={stage} {...screen}>
-        {content}
-      </motion.div>
-    </AnimatePresence>
+    <>
+      <AnimatePresence mode="wait" initial={false}>
+        <motion.div key={stage} {...screen} className={stage === "deck" ? "no-print" : undefined}>
+          {content}
+        </motion.div>
+      </AnimatePresence>
+
+      {/* Printable deck: cut-out cards for visits without a phone (senior centers, volunteers) */}
+      {stage === "deck" && (
+        <div className="print-only">
+          <h1 className="title mb-1 text-2xl">
+            Porch Stories · {profile.teenName} &amp; {profile.elderName}
+          </h1>
+          <p className="mb-4 text-sm">Cut along the lines. Take turns. Really listen.</p>
+          <div className="grid grid-cols-2 gap-3">
+            {cards.map((c, idx) => (
+              <div key={idx} className="break-inside-avoid rounded-xl border border-dashed border-black/40 p-4">
+                <p className="eyebrow mb-1">
+                  {c.theme} · {c.asker === "elder" ? profile.elderName : profile.teenName} asks
+                </p>
+                <p className="title text-lg">{c.question}</p>
+                {c.translated && <p className="mt-1 text-sm italic">{c.translated}</p>}
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+    </>
+  );
+}
+
+function ReadAloud({ label, onClick }: { label: string; onClick: () => void }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className="pressable flex items-center gap-1.5 rounded-full bg-ink/6 px-3 py-1.5 text-xs font-semibold"
+      aria-label={`${label}: read this question out loud`}
+    >
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+        <path d="M11 5L6 9H2v6h4l5 4V5z" />
+        <path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14" />
+      </svg>
+      {label}
+    </button>
   );
 }

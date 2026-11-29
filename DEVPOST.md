@@ -16,7 +16,9 @@ Porch Stories is a mobile web app that two people use together on one phone:
 - **Bilingual:** cards also appear in the elder's language (Tagalog, Spanish, Hindi, Vietnamese and more), and the mic listens in that language.
 - **Listen better:** speak the answer and AI picks up a specific detail to suggest two gentle follow-up questions. Tap one and it becomes the next card.
 - **Keepsake:** at the end, AI writes a story card with their best quote, a short story, *what you two share*, and an idea for next time. Save it as an image, print it for the fridge, or keep it on your Story Shelf.
-- Large-text mode for older eyes, plus offline starter cards if the AI is down.
+- **Keep the connection going:** send the keepsake to them in one tap (WhatsApp, Messages), and add the next visit to your calendar.
+- **Read aloud** on every card in English or their language, a large-text mode, and **printable cards** for senior-center volunteers or visits without a phone.
+- A **How it works** page that explains what the AI does and doesn't do (it never replaces the conversation, never invents facts, and keeps stories on your device).
 
 ## How we built it
 Next.js 16 + React + TypeScript + Tailwind CSS. Three API routes use the Vercel AI SDK with OpenAI `gpt-5-mini` and **structured output (Zod schemas)**, so the AI returns clean cards and stories that the interface can color-code and lay out. Speech-to-text uses the browser's Web Speech API. Keepsakes export with html-to-image. The interface follows Apple's design ideas from WWDC's "Designing Fluid Interfaces": question cards you swipe with your finger, using springs and momentum (Motion library); a frosted-glass header; iOS-style grouped forms; automatic dark mode; and respect for reduced-motion and contrast settings, because many grandparents use those settings. Stories are saved in localStorage (no accounts, no database, private by design). Deployed on Vercel.

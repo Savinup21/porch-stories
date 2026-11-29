@@ -33,9 +33,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               </span>
               Porch Stories
             </Link>
-            <nav className="flex items-center gap-1 text-sm">
-              <Link href="/shelf" className="pressable rounded-full px-3 py-2 font-medium text-clay">
-                Story Shelf
+            <nav className="flex items-center gap-0.5 text-sm">
+              <Link href="/how" className="pressable rounded-full px-2.5 py-2 font-medium text-muted">
+                How
+              </Link>
+              <Link href="/shelf" className="pressable rounded-full px-2.5 py-2 font-medium text-clay">
+                Shelf
               </Link>
               <TextSizeToggle />
             </nav>

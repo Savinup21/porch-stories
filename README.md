@@ -23,7 +23,9 @@ Built for the **CSC Winter Sparkathon 2026** (theme: technology that brings peop
 5. **Really listen.** Tap the mic and speak the answer (or type it). The AI picks up a specific detail and suggests two gentle follow-up questions. Tap one and it becomes the next card.
 6. **Keepsake story.** At the end, AI writes a story card with the best quote, a short story of the visit, *what you two share*, and an idea for the next visit. Save it as an image, print it, or find it later on the **Story Shelf**.
 
-Other touches: a large-text button for older eyes, starter cards if the AI is unreachable, and a demo family (`/visit?demo=1`).
+7. **Keep it going.** Send the keepsake straight to them through the phone's share sheet (WhatsApp, Messages, etc.), and add the next visit to your calendar with one tap.
+
+Other touches: **read aloud** on every card (in English or the elder's language), **printable cards** for visits without a phone (senior centers, volunteers), a large-text button, a **How it works** page explaining what the AI does and doesn't do, starter cards if the AI is unreachable, and a demo family (`/visit?demo=1`).
 
 ## How to run it
 You need Node.js 22+ and an OpenAI API key.
