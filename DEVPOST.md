@@ -1,0 +1,51 @@
+# Devpost submission text (copy-paste)
+
+**Project name:** Porch Stories
+
+**Tagline:** Turn a visit with Grandma, or the neighbor next door, into a real conversation and a story you both keep.
+
+---
+
+## Inspiration
+*(Make this personal, 2–3 sentences. Example to rewrite:)* When I visit my grandparent, we usually run out of things to say after "How's school?" I realized I didn't know where they grew up, what their first job was, or what song their mother sang to them, and one day it will be too late to ask. Meanwhile, about 1 in 3 older adults say they feel lonely, and teens report even more loneliness. Two lonely groups, often in the same family, sitting in the same room.
+
+## What it does
+Porch Stories is a mobile web app that two people use together on one phone:
+- **Personal question cards:** you enter a few facts (where they grew up, their old job, what they love) and AI writes 8 cards only *they* could answer, in themes like Childhood, Firsts, Hard times, Wisdom and **Teach me** (they teach you a song, a recipe step, a phrase).
+- **It goes both ways:** "Your turn" cards flip the conversation so the elder asks the teen. The app says when to *pass the phone*.
+- **Bilingual:** cards also appear in the elder's language (Tagalog, Spanish, Hindi, Vietnamese and more), and the mic listens in that language.
+- **Listen better:** speak the answer and AI picks up a specific detail to suggest two gentle follow-up questions. Tap one and it becomes the next card.
+- **Keepsake:** at the end, AI writes a story card with their best quote, a short story, *what you two share*, and an idea for next time. Save it as an image, print it for the fridge, or keep it on your Story Shelf.
+- Large-text mode for older eyes, plus offline starter cards if the AI is down.
+
+## How we built it
+Next.js 16 + React + TypeScript + Tailwind CSS. Three API routes use the Vercel AI SDK with OpenAI `gpt-5-mini` and **structured output (Zod schemas)**, so the AI returns clean cards and stories that the interface can color-code and lay out. Speech-to-text uses the browser's Web Speech API. Keepsakes export with html-to-image. Stories are saved in localStorage (no accounts, no database, private by design). Deployed on Vercel.
+
+## Challenges we ran into
+- Getting the AI to ask *specific* questions instead of generic "what was your favorite...". I solved it with prompt rules (use their town, job and hobby; ask for a smell, a sound, a moment) and a schema.
+- Designing for a teen and an 80-year-old at the same time: big tap targets, a text-size button, simple words.
+- Speech recognition only works in some browsers, so I added typing as a backup.
+- Making it feel two-way, not like an interview. That led to the "Your turn" cards and the pass-the-phone prompt.
+
+## Accomplishments that we're proud of
+*(Add your real test here, e.g. "I tested it with my grandmother and learned ___ for the first time.")* The whole flow works end to end on a phone, in more than one language, and the keepsake looks like something you'd actually keep.
+
+## What we learned
+How frontends call backend API routes and why API keys must stay on the server; prompting with schemas for reliable JSON; browser speech APIs; designing for accessibility across generations.
+
+## What's next for Porch Stories
+- Shared "family room" so cousins far away can add visits to one shelf
+- Save short audio clips of the elder's voice with each story
+- A volunteer kit for senior centers and school service clubs (printed decks + QR code)
+
+## Built with
+nextjs, react, typescript, tailwindcss, vercel-ai-sdk, openai, zod, web-speech-api, html-to-image, vercel
+
+## AI-use disclosure
+- **In the product:** OpenAI `gpt-5-mini` (via the Vercel AI SDK) generates the question cards and translations, the follow-up questions, and the keepsake story. A shared safety prompt keeps it respectful, gentle with grief, free of medical/financial advice, and limited to facts people actually said.
+- **During development:** I used Claude Code (Anthropic) as an AI coding assistant to brainstorm and compare ideas, scaffold the app, write much of the code, debug build/lint errors, test the flow in a browser, and draft the README. I picked the idea and features, tested it with real people, and can explain how each part works.
+
+## Links
+- Live demo: <VERCEL URL>
+- GitHub: <REPO URL>
+- Video: <YOUTUBE URL>

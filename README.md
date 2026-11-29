@@ -1,36 +1,57 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# ☼ Porch Stories
 
-## Getting Started
+**Turn a visit with a grandparent or older neighbor into a real two-way conversation, and a story you both keep.**
 
-First, run the development server:
+Built for the **CSC Winter Sparkathon 2026** (theme: technology that brings people together).
+
+| Home | Question cards + live follow-ups | Keepsake |
+|---|---|---|
+| ![Home](docs/home.png) | ![Cards](docs/cards.png) | ![Keepsake](docs/keepsake.png) |
+
+## The problem
+- About 1 in 3 older adults in the U.S. say they feel lonely (University of Michigan National Poll on Healthy Aging).
+- The U.S. Surgeon General called loneliness an epidemic, and young people report it the most.
+- These two lonely groups often live in the same family or on the same street. But when teens visit, the talk is usually *"How's school?" / "Fine."* The stories never come out, and they're lost when the person is gone.
+
+## What it does
+1. **Tell us a little.** Their name, where they grew up, their old job, what they love, and their language.
+2. **Personal question cards.** AI writes 8 cards only *this* person could answer (about their town, their job, their hobby), in themes like Childhood, Firsts, Hard times, Wisdom and **Teach me** (they teach you a song, a recipe step, a phrase).
+3. **It goes both ways.** Two **"Your turn"** cards flip the conversation: the elder asks the teen. The app tells you when to *pass the phone*.
+4. **Bilingual.** If the elder speaks Tagalog, Spanish, Hindi and more, each card also appears in their language, and the mic listens in their language.
+5. **Really listen.** Tap the mic and speak the answer (or type it). The AI picks up a specific detail and suggests two gentle follow-up questions. Tap one and it becomes the next card.
+6. **Keepsake story.** At the end, AI writes a story card with the best quote, a short story of the visit, *what you two share*, and an idea for the next visit. Save it as an image, print it, or find it later on the **Story Shelf**.
+
+Other touches: a large-text button for older eyes, starter cards if the AI is unreachable, and a demo family (`/visit?demo=1`).
+
+## How to run it
+You need Node.js 22+ and an OpenAI API key.
 
 ```bash
+git clone <this repo>
+cd porch-stories
+npm install
+echo "OPENAI_API_KEY=sk-..." > .env.local
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
+Open http://localhost:3000. Use Chrome or Edge for the voice mic.
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Optional env vars: `OPENAI_MODEL` (default `gpt-5-mini`) and `OPENAI_REASONING` (default `minimal`).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## How it's built
+- **Next.js 16** (React, TypeScript) + **Tailwind CSS**
+- **Vercel AI SDK 7** + **OpenAI** (`gpt-5-mini`): three API routes (`/api/deck`, `/api/followup`, `/api/story`) use **structured output with Zod schemas**, so the AI always returns clean cards and stories, never a wall of text.
+- **Web Speech API** (built into the browser) for speech-to-text
+- **html-to-image** to save the keepsake as a PNG
+- **localStorage** for the Story Shelf. No accounts and no database, so stories stay on the device.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## AI-use disclosure
+- **In the app:** OpenAI's `gpt-5-mini` (through the Vercel AI SDK) writes the question cards and translations, suggests follow-up questions, and writes the keepsake story. A shared safety prompt (`lib/ai.ts`) keeps it warm, avoids medical/legal/financial advice, treats grief gently, and uses only facts the people actually said.
+- **While building:** I used **Claude Code (Anthropic Claude)** as a coding assistant. It helped me compare project ideas, scaffold the Next.js app, write most of the code, fix lint and build errors, test the flow in a browser, and draft this README. I chose the idea and the features, tested it, wrote the prompts' goals, and can explain how every part works (see [EXPLAIN.md](EXPLAIN.md)).
 
-## Learn More
+## Privacy
+Stories are saved only in your browser. The answers you choose to send go to OpenAI to make follow-ups and the story. Nothing else is stored.
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## What's next
+- A "family room" link so cousins in other cities can add their own visits to one shared shelf
+- Record short audio clips of the elder's voice with the story
+- A volunteer kit for senior centers and school service clubs: printed card decks + a QR code to the app

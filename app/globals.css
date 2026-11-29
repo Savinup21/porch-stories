@@ -1,26 +1,132 @@
 @import "tailwindcss";
 
+/* Warm "front porch" palette. Light only on purpose: it should feel like paper. */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  color-scheme: light;
+  --cream: #fbf5ec;
+  --paper: #fffdf8;
+  --ink: #2b2420;
+  --muted: #6f6259;
+  --line: #e8dccb;
+  --clay: #c8553d;
+  --clay-dark: #a5412c;
+  --sage: #5f8a6b;
+  --honey: #e2a33b;
+  --sky: #5b7fa6;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-cream: var(--cream);
+  --color-paper: var(--paper);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-clay: var(--clay);
+  --color-clay-dark: var(--clay-dark);
+  --color-sage: var(--sage);
+  --color-honey: var(--honey);
+  --color-sky: var(--sky);
+  --font-sans: var(--font-inter);
+  --font-serif: var(--font-fraunces);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  font-size: 16px;
+}
+/* "Large text" toggle for older eyes */
+html.big {
+  font-size: 19px;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--cream);
+  color: var(--ink);
+}
+
+.card-shadow {
+  box-shadow:
+    0 1px 0 rgba(43, 36, 32, 0.04),
+    0 10px 30px -12px rgba(43, 36, 32, 0.25);
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 999px;
+  padding: 0.85rem 1.4rem;
+  font-weight: 600;
+  min-height: 48px;
+  transition: transform 0.1s ease, background 0.2s ease;
+}
+.btn:active {
+  transform: scale(0.98);
+}
+.btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.btn-primary {
+  background: var(--clay);
+  color: white;
+}
+.btn-primary:hover:not(:disabled) {
+  background: var(--clay-dark);
+}
+.btn-ghost {
+  background: transparent;
+  border: 1.5px solid var(--line);
+  color: var(--ink);
+}
+.btn-ghost:hover:not(:disabled) {
+  background: var(--paper);
+}
+
+.field {
+  width: 100%;
+  border-radius: 14px;
+  border: 1.5px solid var(--line);
+  background: var(--paper);
+  padding: 0.8rem 1rem;
+  font-size: 1rem;
+  outline: none;
+}
+.field:focus {
+  border-color: var(--clay);
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.rise {
+  animation: rise 0.4s ease both;
+}
+
+@keyframes pulse-ring {
+  0% {
+    box-shadow: 0 0 0 0 rgba(200, 85, 61, 0.5);
+  }
+  100% {
+    box-shadow: 0 0 0 18px rgba(200, 85, 61, 0);
+  }
+}
+.recording {
+  animation: pulse-ring 1.2s ease-out infinite;
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: white;
+  }
 }
