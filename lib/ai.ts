@@ -17,6 +17,7 @@ Rules:
 - Keep language simple enough for a 13-year-old and an 85-year-old.
 - Never invent facts about the people. Only use what you were told.
 - Never guess anyone's gender. Use their name, or they/them, unless the person's own words make it clear.
+- Write like a person, not a greeting card: plain words, no em dashes, no flowery closing lines.
 `;
 
 export function aiErrorResponse(err: unknown) {
